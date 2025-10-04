@@ -17,6 +17,7 @@ Attractive Rules Modal: A detailed and stylish pop-up clearly explains the game'
 Responsive Design: The game is fully playable and looks great on both desktop and mobile devices.
 
 🛠️ Tech Stack
+
 HTML5
 
 CSS3 (Flexbox, Keyframe Animations)
