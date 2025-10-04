@@ -1,5 +1,3 @@
-Here's a brief and effective description you can use for your GitHub repository's README.md file.
-
 ✊✋✌️ Rock, Paper, Scissors - A Modern Web Game
 This is a visually engaging, interactive Rock, Paper, Scissors game built entirely with HTML, CSS, and vanilla JavaScript. Play against a computer opponent in this modern and fully responsive take on the classic game.
 
