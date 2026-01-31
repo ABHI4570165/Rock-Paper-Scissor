@@ -1,6 +1,7 @@
 // Caching the DOM elements for performance
-let userScore = 0;
-let computerScore = 0;
+let userScore = localStorage.getItem("userScore") ? parseInt(localStorage.getItem("userScore")) : 0;
+let computerScore = localStorage.getItem("compScore") ? parseInt(localStorage.getItem("compScore")) : 0;
+
 const userScore_span = document.getElementById("user-score");
 const computerScore_span = document.getElementById("comp-score");
 const result_p = document.querySelector(".result > p");
@@ -9,22 +10,22 @@ const paper_div = document.getElementById("paper");
 const scissors_div = document.getElementById("scissors");
 const resetButton = document.getElementById("reset-button");
 
-// New elements for modal and computer's choice
 const rulesButton = document.getElementById("rules-button");
 const rulesModal = document.getElementById("rules-modal");
 const closeButton = document.querySelector(".close-button");
 const computerChoiceDisplay = document.getElementById("computer-choice-display");
 const choicesDiv = document.querySelector('.choices');
 
-// --- CHECK THIS OBJECT ---
-// Object to hold image paths for easier management
 const imagePaths = {
     rock: 'public/image/stone.png',
     paper: 'public/image/paper.png',
     scissors: 'public/image/scissor.png',
-    // Ensure this line points to your computer image
     placeholder: 'public/image/Comp.png'
 };
+
+// Initial UI Update
+userScore_span.textContent = userScore;
+computerScore_span.textContent = computerScore;
 
 function getComputerChoice() {
     const choices = ['rock', 'paper', 'scissors'];
@@ -46,6 +47,7 @@ function clearGlows() {
 function win(userChoice, computerChoice) {
     userScore++;
     userScore_span.textContent = userScore;
+    localStorage.setItem("userScore", userScore);
     result_p.textContent = `${capitalize(userChoice)} beats ${capitalize(computerChoice)}. You win! 🔥`;
     document.getElementById(userChoice).classList.add('green-glow');
 }
@@ -53,6 +55,7 @@ function win(userChoice, computerChoice) {
 function lose(userChoice, computerChoice) {
     computerScore++;
     computerScore_span.textContent = computerScore;
+    localStorage.setItem("compScore", computerScore);
     result_p.textContent = `${capitalize(computerChoice)} beats ${capitalize(userChoice)}. You lose... 😭`;
     document.getElementById(userChoice).classList.add('red-glow');
 }
@@ -63,20 +66,17 @@ function draw(userChoice, computerChoice) {
 }
 
 function game(userChoice) {
-    choicesDiv.classList.add('no-clicking'); // Prevent further clicks
+    choicesDiv.classList.add('no-clicking'); 
     clearGlows();
     result_p.textContent = "Computer is thinking...";
 
-    // "Thinking" animation
     let thinkingInterval = setInterval(() => {
         const randomChoice = getComputerChoice();
         computerChoiceDisplay.innerHTML = `<img src="${imagePaths[randomChoice]}" alt="${randomChoice}">`;
-    }, 100);
+    }, 50);
 
-    // After a delay, reveal the choice and result
     setTimeout(() => {
-        clearInterval(thinkingInterval); // Stop the animation
-
+        clearInterval(thinkingInterval); 
         const computerChoice = getComputerChoice();
         computerChoiceDisplay.innerHTML = `<img src="${imagePaths[computerChoice]}" alt="${computerChoice}">`;
         computerChoiceDisplay.classList.add('pop-in');
@@ -84,49 +84,56 @@ function game(userChoice) {
         switch (userChoice + computerChoice) {
             case "rockscissors": case "paperrock": case "scissorspaper":
                 win(userChoice, computerChoice);
-                computerChoiceDisplay.classList.add('red-glow'); // Computer loses
+                computerChoiceDisplay.classList.add('red-glow'); 
                 break;
             case "rockpaper": case "paperscissors": case "scissorsrock":
                 lose(userChoice, computerChoice);
-                computerChoiceDisplay.classList.add('green-glow'); // Computer wins
+                computerChoiceDisplay.classList.add('green-glow'); 
                 break;
             case "rockrock": case "paperpaper": case "scissorsscissors":
                 draw(userChoice, computerChoice);
                 computerChoiceDisplay.classList.add('gray-glow');
                 break;
         }
-        choicesDiv.classList.remove('no-clicking'); // Allow clicks again
-    }, 1000); // 1-second "thinking" time
+        choicesDiv.classList.remove('no-clicking'); 
+    }, 400); 
 }
 
-// --- CHECK THIS FUNCTION ---
 function resetGame() {
+    localStorage.removeItem("userScore");
+    localStorage.removeItem("compScore");
+    
     userScore = 0;
     computerScore = 0;
     userScore_span.textContent = userScore;
     computerScore_span.textContent = computerScore;
     result_p.textContent = "Make your move to begin!";
     clearGlows();
-    // This line must use the correct key from the imagePaths object
     computerChoiceDisplay.innerHTML = `<img src="${imagePaths.placeholder}" alt="Computer">`;
+    
+    // Optional: Auto-open rules after a reset
+    openModal();
 }
 
-// Modal Logic
 function openModal() { rulesModal.classList.remove('hidden'); }
 function closeModal() { rulesModal.classList.add('hidden'); }
 
 function main() {
+    // --- CONDITIONAL LOGIC ADDED HERE ---
+    // Only open rules if scores haven't been saved yet
+    const hasPlayedBefore = localStorage.getItem("userScore") || localStorage.getItem("compScore");
+    if (!hasPlayedBefore) {
+        openModal();
+    }
+
     rock_div.addEventListener('click', () => game("rock"));
     paper_div.addEventListener('click', () => game("paper"));
     scissors_div.addEventListener('click', () => game("scissors"));
     resetButton.addEventListener('click', resetGame);
-    
     rulesButton.addEventListener('click', openModal);
     closeButton.addEventListener('click', closeModal);
     window.addEventListener('click', (event) => {
-        if (event.target == rulesModal) {
-            closeModal();
-        }
+        if (event.target == rulesModal) closeModal();
     });
 }
 
